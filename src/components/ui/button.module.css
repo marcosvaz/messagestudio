@@ -1,0 +1,99 @@
+.button {
+  min-height: 38px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.default {
+  color: #fff;
+  background: #5865e8;
+}
+
+.default:hover:not(:disabled) {
+  background: #4754d4;
+}
+
+.outline {
+  border-color: #dfe0ea;
+  color: #4b4d63;
+  background: #fff;
+}
+
+.outline:hover:not(:disabled) {
+  border-color: #c9cdf7;
+  background: #f6f6ff;
+}
+
+.ghost {
+  color: #66697d;
+  background: transparent;
+}
+
+.ghost:hover:not(:disabled) {
+  color: #303248;
+  background: #f0f0f8;
+}
+
+.destructive {
+  color: #a82d3d;
+  background: #fff0f1;
+}
+
+.destructive:hover:not(:disabled) {
+  background: #ffe3e5;
+}
+
+.small {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+.icon {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+
+:global(html[data-theme="dark"]) .outline {
+  border-color: #414452;
+  color: #d3d6e0;
+  background: #22252e;
+}
+
+:global(html[data-theme="dark"]) .outline:hover:not(:disabled) {
+  border-color: #6973dc;
+  background: #2a2e3b;
+}
+
+:global(html[data-theme="dark"]) .ghost {
+  color: #b7bbca;
+}
+
+:global(html[data-theme="dark"]) .ghost:hover:not(:disabled) {
+  color: #eceef5;
+  background: #292c37;
+}
+
+:global(html[data-theme="dark"]) .destructive {
+  color: #ff9aa4;
+  background: #3a252b;
+}
+
+:global(html[data-theme="dark"]) .destructive:hover:not(:disabled) {
+  background: #4a2a32;
+}

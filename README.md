@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# messagestudio
 
-## Getting Started
+Aplicação Next.js pública para editar, visualizar e publicar mensagens em canais do Discord. Cada pessoa informa o token do próprio bot ao enviar.
 
-First, run the development server:
+## Requisitos
+
+- Node.js 20.9 ou superior
+- Um bot adicionado ao servidor, com permissão para enviar mensagens no canal
+
+## Configuração
+
+Instale as dependências e inicie o servidor:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra `http://localhost:3000`, configure o token do seu bot pelo botão **Configurar token**, selecione um canal salvo e monte a mensagem usando os campos visuais. É possível adicionar e reordenar textos, separadores e galerias de imagens; também é possível configurar um botão que abre uma URL, com rótulo e emoji opcionais. A prévia é atualizada enquanto você edita.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Para gerar links de prévia social com o domínio de produção, defina `NEXT_PUBLIC_SITE_URL` com a URL pública completa. Em implantações na Vercel, o domínio é detectado automaticamente.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Para reutilizar destinos, abra **Gerenciar canais**, informe um nome e o ID do canal e salve. Os canais salvos ficam no armazenamento local deste navegador; selecione um canal para definir o destino ou remova-o pelo modal de configurações.
 
-## Learn More
+Para guardar e reutilizar conteúdos, clique em **Templates** ao lado do título da mensagem. Dê um nome ao conteúdo atual para salvá-lo; depois, abra **Templates**, clique em **Usar** para aplicá-lo ou remova-o da lista. Templates incluem textos, galerias, cor e botão de link, mas não salvam o canal nem o token. Ficam armazenados somente neste navegador.
 
-To learn more about Next.js, take a look at the following resources:
+## Escopo atual
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+O compositor envia mensagens pela rota `POST /channels/{channel_id}/messages` da API v10. A interface gera o payload Components V2 automaticamente, incluindo galerias (`Media Gallery`) e botões de link (`Action Row`); não é necessário editar JSON.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Estrutura da interface
 
-## Deploy on Vercel
+A interface segue Atomic Design: `components/ui` reúne os elementos básicos; `components/molecules` combina controles e texto; `components/organisms` contém áreas completas como cabeçalho e prévia; `components/templates` define a estrutura da página. Tipos, validação e montagem do payload ficam em `features/message-studio`. A rota coordena estado e eventos. Os estilos existentes foram mantidos para preservar a UI.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Segurança
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+O token é mantido somente na memória da página e enviado ao endpoint do estúdio para encaminhar a mensagem ao Discord; o aplicativo não o grava em armazenamento próprio. Ainda assim, quem hospeda o site e a infraestrutura de hospedagem podem ter acesso às requisições. Publique somente em hospedagem confiável com HTTPS e recomende que cada pessoa use um bot próprio, com apenas as permissões necessárias. Se um token for exposto, revogue-o no Discord Developer Portal.
+
+Next.js já fornece o framework e o sistema de build; Vite não é usado neste projeto.

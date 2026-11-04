@@ -1,0 +1,85 @@
+.overlay {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  background: #08090dcc;
+  backdrop-filter: blur(4px);
+  animation: fadeIn 140ms ease-out;
+}
+
+.content {
+  position: fixed;
+  z-index: 51;
+  top: 50%;
+  left: 50%;
+  width: min(520px, calc(100vw - 32px));
+  max-height: min(720px, calc(100dvh - 32px));
+  overflow: auto;
+  padding: 25px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #e1e2ec;
+  border-radius: 14px;
+  color: var(--text);
+  background: #fff;
+  box-shadow: 0 24px 80px #20213a30;
+  animation: dialogIn 150ms ease-out;
+}
+
+.closeButton {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #66697d;
+  background: transparent;
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  border-color: #e0e1eb;
+  color: #303248;
+  background: #f3f3f9;
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:global(html[data-theme="dark"]) .content {
+  border-color: #3a3d49;
+  color: #eceef5;
+  background: #1a1c24;
+}
+
+:global(html[data-theme="dark"]) .closeButton {
+  color: #b7bbca;
+}
+
+:global(html[data-theme="dark"]) .closeButton:hover {
+  border-color: #414452;
+  color: #eceef5;
+  background: #292c37;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dialogIn {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.98); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .content {
+    animation: none;
+  }
+}

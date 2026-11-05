@@ -940,7 +940,7 @@ export default function Home() {
 							</DialogDescription>
 						</div>
 					</div>
-					<div
+					<fieldset
 						aria-label="Seções de configuração"
 						className={styles.settingsTabs}
 					>
@@ -971,7 +971,7 @@ export default function Home() {
 							<BookmarkPlus aria-hidden="true" size={14} />
 							Templates
 						</Button>
-					</div>
+					</fieldset>
 
 					{settingsTab === "token" ? (
 						<section aria-label="Configuração do token">

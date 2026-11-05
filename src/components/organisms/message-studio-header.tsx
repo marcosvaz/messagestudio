@@ -1,4 +1,5 @@
 import { KeyRound, MessageSquare } from "lucide-react";
+import Link from "next/link";
 import { ThemeToggle } from "@/components/molecules/theme-toggle";
 import { Button } from "@/components/ui/button";
 import type { Theme } from "@/features/message-studio/types";
@@ -19,14 +20,14 @@ export function MessageStudioHeader({
 }: MessageStudioHeaderProps) {
 	return (
 		<header className={styles.topbar}>
-			<a aria-label="Discord Message Studio" className={styles.brand} href="#">
+			<Link aria-label="Discord Message Studio" className={styles.brand} href="/">
 				<span className={styles.brandMark}>
 					<MessageSquare aria-hidden="true" size={17} />
 				</span>
 				<span>
 					message<span className={styles.brandAccent}>studio</span>
 				</span>
-			</a>
+			</Link>
 			<div className={styles.topbarRight}>
 				<ThemeToggle onToggle={onToggleTheme} theme={theme} />
 				<span className={styles.connection}>

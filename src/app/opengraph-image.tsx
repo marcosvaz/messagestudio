@@ -44,7 +44,13 @@ export default function OpenGraphImage() {
 								background: "#5865f2",
 							}}
 						>
-							<svg width="40" height="40" viewBox="0 0 64 64">
+							<svg
+								aria-label="Ícone de mensagem"
+								role="img"
+								width="40"
+								height="40"
+								viewBox="0 0 64 64"
+							>
 								<path
 									d="M9 17a6 6 0 0 1 6-6h34a6 6 0 0 1 6 6v27a6 6 0 0 1-6 6H29L15 60V49a6 6 0 0 1-6-6z"
 									fill="#fff"

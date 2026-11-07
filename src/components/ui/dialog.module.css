@@ -1,70 +1,68 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
+ * nav: kept top bar · signature: accessible token and channel settings dialog · states: open, close, focus, reduced motion · v2.0.0 */
 .overlay {
   position: fixed;
-  z-index: 50;
+  z-index: var(--z-modal);
   inset: 0;
-  background: #08090dcc;
-  backdrop-filter: blur(4px);
-  animation: fadeIn 140ms ease-out;
+  background: var(--color-scrim);
+  animation: fadeIn var(--dur-short) var(--ease-out);
 }
 
 .content {
   position: fixed;
-  z-index: 51;
+  z-index: calc(var(--z-modal) + 1);
   top: 50%;
-  left: 50%;
-  width: min(520px, calc(100vw - 32px));
+  left: 16px;
+  right: 16px;
+  width: auto;
+  max-width: 520px;
+  margin-inline: auto;
   max-height: min(720px, calc(100dvh - 32px));
   overflow: auto;
-  padding: 25px;
-  transform: translate(-50%, -50%);
-  border: 1px solid #e1e2ec;
-  border-radius: 14px;
-  color: var(--text);
-  background: #fff;
-  box-shadow: 0 24px 80px #20213a30;
-  animation: dialogIn 150ms ease-out;
+  padding: 24px;
+  transform: translateY(-50%);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  color: var(--color-ink);
+  background: var(--color-paper-2);
+  box-shadow: var(--shadow-dialog);
+  animation: dialogIn var(--dur-short) var(--ease-out);
 }
 
 .closeButton {
   position: absolute;
-  top: 17px;
-  right: 17px;
-  width: 30px;
-  height: 30px;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  color: #66697d;
+  border: var(--rule-hair) solid transparent;
+  border-radius: 8px;
+  color: var(--color-ink-2);
   background: transparent;
   cursor: pointer;
 }
 
+.closeButton::before {
+  position: absolute;
+  inset: -2px;
+  content: "";
+}
+
 .closeButton:hover {
-  border-color: #e0e1eb;
-  color: #303248;
-  background: #f3f3f9;
+  border-color: var(--color-rule);
+  color: var(--color-ink);
+  background: var(--color-paper-3);
 }
 
 .closeButton:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-:global(html[data-theme="dark"]) .content {
-  border-color: #3a3d49;
-  color: #eceef5;
-  background: #1a1c24;
-}
-
-:global(html[data-theme="dark"]) .closeButton {
-  color: #b7bbca;
-}
-
-:global(html[data-theme="dark"]) .closeButton:hover {
-  border-color: #414452;
-  color: #eceef5;
-  background: #292c37;
+.closeButton:active {
+  background: var(--color-paper-3);
 }
 
 @keyframes fadeIn {
@@ -73,8 +71,8 @@
 }
 
 @keyframes dialogIn {
-  from { opacity: 0; transform: translate(-50%, -48%) scale(0.98); }
-  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  from { opacity: 0; transform: translateY(-48%) scale(0.98); }
+  to { opacity: 1; transform: translateY(-50%) scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {

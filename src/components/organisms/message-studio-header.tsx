@@ -41,7 +41,9 @@ export function MessageStudioHeader({
 					variant="outline"
 				>
 					<KeyRound aria-hidden="true" size={15} />
-					{hasBotToken ? "Token configurado" : "Configurar token"}
+					<span className={styles.settingsButtonLabel}>
+						{hasBotToken ? "Token configurado" : "Configurar token"}
+					</span>
 				</Button>
 			</div>
 		</header>

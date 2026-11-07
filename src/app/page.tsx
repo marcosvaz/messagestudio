@@ -515,13 +515,11 @@ export default function Home() {
 			}
 		>
 			<div className={styles.workspace}>
+				<div className={styles.pageIntro}>
+					<h1>Monte e visualize mensagens para Discord</h1>
+					<p>Crie mensagens e envie direto para um canal.</p>
+				</div>
 				<section className={styles.editorColumn}>
-					<div className={styles.pageIntro}>
-						<span className={styles.eyebrow}>Compositor visual</span>
-						<h1>Monte. Revise. Envie.</h1>
-						<p>Crie mensagens e envie direto para um canal.</p>
-					</div>
-
 					<form className={styles.editorCard} onSubmit={sendMessage}>
 						<div className={styles.cardHeading}>
 							<div>
@@ -870,7 +868,6 @@ export default function Home() {
 										id="link-button-emoji"
 										maxLength={100}
 										onChange={(event) => setLinkButtonEmoji(event.target.value)}
-										placeholder="🔗"
 										value={linkButtonEmoji}
 									/>
 								</div>

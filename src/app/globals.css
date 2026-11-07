@@ -1,73 +1,19 @@
-:root {
-  color-scheme: light;
-  --page: #f5f5fa;
-  --panel: #ffffff;
-  --panel-raised: #f8f8fc;
-  --line: #e2e3ed;
-  --text: #25263a;
-  --muted: #66697d;
-  --faint: #777a8d;
-  --accent: #5865f2;
-  --discord: #5865f2;
-  --danger: #c83f50;
-  --success: #237b55;
-  --font-geist-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --page: #111319;
-  --panel: #1a1c24;
-  --panel-raised: #22252f;
-  --line: #343743;
-  --text: #eceef5;
-  --muted: #a4a8b8;
-  --faint: #85899c;
-  --accent: #8992ff;
-  --danger: #ff7b88;
-  --success: #64c99a;
-}
-
-* {
-  box-sizing: border-box;
-}
+@import url("./tokens.css");
+@import url("./base.css");
 
 html,
 body {
   min-height: 100%;
-  margin: 0;
-}
-
-body {
-  background: var(--page);
-  color: var(--text);
-  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-button,
-input,
-textarea {
-  font: inherit;
 }
 
 button,
 a,
 input,
-textarea {
+textarea,
+select {
   -webkit-tap-highlight-color: transparent;
 }
 
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-::selection {
-  color: #ffffff;
-  background: #5865f2;
+html[data-theme="dark"] body {
+  font-weight: 350;
 }

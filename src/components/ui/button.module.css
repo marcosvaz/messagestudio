@@ -1,99 +1,101 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
+ * nav: kept top bar · signature: live Discord message preview · states: hover, active, focus, disabled · v2.0.0 */
 .button {
-  min-height: 38px;
-  padding: 0 14px;
+  position: relative;
+  min-height: 40px;
+  padding: 0 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid transparent;
-  border-radius: 7px;
+  border: 1px solid var(--color-rule);
+  border-radius: 8px;
   cursor: pointer;
-  font-size: 12px;
+  color: var(--color-ink-2);
+  background: var(--color-paper-2);
+  font-size: 13px;
   font-weight: 600;
-  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+}
+
+.button::before {
+  position: absolute;
+  inset: -2px;
+  content: "";
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.button:active:not(:disabled) {
+  background-color: var(--color-paper-3);
 }
 
 .button:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: 0.55;
 }
 
 .default {
-  color: #fff;
-  background: #5865e8;
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
 }
 
 .default:hover:not(:disabled) {
-  background: #4754d4;
+  background: color-mix(in oklab, var(--color-accent) 90%, var(--color-ink));
 }
 
 .outline {
-  border-color: #dfe0ea;
-  color: #4b4d63;
-  background: #fff;
+  border-color: var(--color-muted);
+  color: var(--color-ink-2);
+  background: var(--color-paper-2);
 }
 
 .outline:hover:not(:disabled) {
-  border-color: #c9cdf7;
-  background: #f6f6ff;
+  border-color: var(--color-ink-2);
+  background: var(--color-paper-3);
 }
 
 .ghost {
-  color: #66697d;
+  border-color: transparent;
+  color: var(--color-ink-2);
   background: transparent;
 }
 
 .ghost:hover:not(:disabled) {
-  color: #303248;
-  background: #f0f0f8;
+  color: var(--color-ink);
+  background: var(--color-paper-3);
 }
 
 .destructive {
-  color: #a82d3d;
-  background: #fff0f1;
+  border-color: transparent;
+  color: var(--color-error);
+  background: color-mix(in oklab, var(--color-error) 10%, var(--color-paper-2));
 }
 
 .destructive:hover:not(:disabled) {
-  background: #ffe3e5;
+  background: color-mix(in oklab, var(--color-error) 16%, var(--color-paper-2));
 }
 
 .small {
-  min-height: 32px;
-  padding: 0 10px;
-  font-size: 11px;
+  min-height: 36px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.small::before {
+  inset: -4px;
 }
 
 .icon {
-  width: 36px;
-  min-height: 36px;
+  width: 40px;
+  min-height: 40px;
   padding: 0;
-}
-
-:global(html[data-theme="dark"]) .outline {
-  border-color: #414452;
-  color: #d3d6e0;
-  background: #22252e;
-}
-
-:global(html[data-theme="dark"]) .outline:hover:not(:disabled) {
-  border-color: #6973dc;
-  background: #2a2e3b;
-}
-
-:global(html[data-theme="dark"]) .ghost {
-  color: #b7bbca;
-}
-
-:global(html[data-theme="dark"]) .ghost:hover:not(:disabled) {
-  color: #eceef5;
-  background: #292c37;
-}
-
-:global(html[data-theme="dark"]) .destructive {
-  color: #ff9aa4;
-  background: #3a252b;
-}
-
-:global(html[data-theme="dark"]) .destructive:hover:not(:disabled) {
-  background: #4a2a32;
 }

@@ -96,7 +96,6 @@ export function DiscordMessagePreview({
 		<aside className={styles.previewColumn}>
 			<div className={styles.previewHeader}>
 				<div>
-					<span className={styles.eyebrow}>Prévia ao vivo</span>
 					<h2>Prévia da mensagem</h2>
 				</div>
 				<span className={styles.liveBadge}>

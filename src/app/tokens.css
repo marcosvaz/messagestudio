@@ -1,0 +1,34 @@
+:root {
+  color-scheme: light dark;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(98.5% 0.008 274); --color-paper-2: oklch(99.3% 0.006 274); --color-paper-3: oklch(95.8% 0.012 274);
+  --color-ink: oklch(23% 0.035 274); --color-ink-2: oklch(42% 0.025 274); --color-muted: oklch(54% 0.03 274);
+  --color-rule: oklch(88% 0.014 274);
+  --color-accent: oklch(57.74% 0.2091 273.85); --color-accent-ink: oklch(100% 0.005 274); --color-focus: oklch(57.74% 0.2091 273.85);
+  --font-display: "Segoe UI", Arial, Helvetica, sans-serif; --font-body: "Segoe UI", Arial, Helvetica, sans-serif; --font-outlier: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --display-weight: 650; --radius-card: 14px; --radius-pill: 999px; --rule-hair: 1px;
+  --shadow-card: 0 16px 40px oklch(20% 0.02 274 / 0.08); --shadow-dialog: 0 24px 80px oklch(20% 0.02 274 / 0.2);
+  --tracking-display: -0.035em;
+  --color-scrim: oklch(12% 0.015 274 / 0.64);
+  --color-discord-canvas: oklch(31% 0.008 270); --color-discord-panel: oklch(27% 0.008 270);
+  --color-discord-well: oklch(21% 0.008 270); --color-discord-rule: oklch(43% 0.008 270);
+  --color-discord-ink: oklch(92.6% 0.005 270); --color-discord-muted: oklch(70% 0.009 270);
+  --color-discord-bot: oklch(57.74% 0.2091 273.85); --color-discord-embed: oklch(84% 0.15 95);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: oklch(15% 0.012 274); --color-paper-2: oklch(18% 0.014 274); --color-paper-3: oklch(21% 0.016 274);
+  --color-ink: oklch(94% 0.014 274); --color-ink-2: oklch(82% 0.016 274); --color-muted: oklch(72% 0.016 274);
+  --color-rule: oklch(34% 0.018 274);
+  --color-accent: oklch(68% 0.17 273.85); --color-accent-ink: oklch(15% 0.012 274); --color-focus: oklch(68% 0.17 273.85);
+  --color-error: oklch(72% 0.15 27); --color-success: oklch(76% 0.13 150);
+  --shadow-card: none; --shadow-dialog: none;
+}

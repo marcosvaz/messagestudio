@@ -20,6 +20,7 @@ export function DialogContent({
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={styles.overlay} />
       <DialogPrimitive.Content
+        aria-modal="true"
         className={`${styles.content} ${className}`}
         {...props}
       >

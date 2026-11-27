@@ -21,6 +21,9 @@
   --color-discord-well: oklch(21% 0.008 270); --color-discord-rule: oklch(43% 0.008 270);
   --color-discord-ink: oklch(92.6% 0.005 270); --color-discord-muted: oklch(70% 0.009 270);
   --color-discord-bot: oklch(57.74% 0.2091 273.85); --color-discord-embed: oklch(84% 0.15 95);
+  --color-discord-bot-ink: #ffffff;
+  --color-badge-step-ink: #3f4cd9;
+  --target-min: 44px;
 }
 
 :root[data-theme="dark"] {
@@ -31,4 +34,5 @@
   --color-accent: oklch(68% 0.17 273.85); --color-accent-ink: oklch(15% 0.012 274); --color-focus: oklch(68% 0.17 273.85);
   --color-error: oklch(72% 0.15 27); --color-success: oklch(76% 0.13 150);
   --shadow-card: none; --shadow-dialog: none;
+  --color-badge-step-ink: #9aa8ff;
 }

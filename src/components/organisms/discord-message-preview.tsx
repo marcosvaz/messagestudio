@@ -1,5 +1,6 @@
 import { ExternalLink, MessageSquare } from "lucide-react";
 import { MessageText } from "@/components/molecules/message-text";
+import { isHttpUrl } from "@/features/message-studio/model";
 import type { DiscordComponent } from "@/features/message-studio/types";
 import styles from "@/app/page.module.css";
 
@@ -40,10 +41,20 @@ function PreviewComponent({ component }: { component: DiscordComponent }) {
 						className={styles.galleryItem}
 						key={`${item.media.url}-${index}`}
 					>
-						{/* User-supplied image hosts cannot be enumerated in next.config. */}
-						{/* eslint-disable-next-line @next/next/no-img-element */}
-						<img alt={item.description ?? ""} src={item.media.url} />
-						{item.description && <figcaption>{item.description}</figcaption>}
+						{item.media.url ? (
+							<>
+								{/* User-supplied image hosts cannot be enumerated in next.config. */}
+								{/* eslint-disable-next-line @next/next/no-img-element */}
+								<img alt={item.description ?? ""} src={item.media.url} />
+								{item.description && (
+									<figcaption>{item.description}</figcaption>
+								)}
+							</>
+						) : (
+							<div className={styles.imageSkeleton}>
+								Aguardando URL da imagem
+							</div>
+						)}
 					</figure>
 				))}
 			</div>
@@ -61,15 +72,40 @@ function PreviewComponent({ component }: { component: DiscordComponent }) {
 	}
 
 	if (component.type === 2) {
+		const url = (component.url ?? "").trim();
+		const label = (
+			<>
+				{component.emoji?.name && <span>{component.emoji.name}</span>}
+				{component.label}
+			</>
+		);
+
+		if (!isHttpUrl(url)) {
+			return (
+				<div className={styles.linkButtonPendingWrap}>
+					<button
+						aria-disabled="true"
+						className={styles.linkButtonPending}
+						disabled
+						type="button"
+					>
+						{label}
+					</button>
+					<span className={styles.linkButtonHint}>
+						Informe a URL de destino
+					</span>
+				</div>
+			);
+		}
+
 		return (
 			<a
 				className={styles.linkButton}
-				href={component.url}
+				href={url}
 				rel="noreferrer"
 				target="_blank"
 			>
-				{component.emoji?.name && <span>{component.emoji.name}</span>}
-				{component.label}
+				{label}
 			</a>
 		);
 	}
@@ -83,17 +119,19 @@ function PreviewComponent({ component }: { component: DiscordComponent }) {
 
 type DiscordMessagePreviewProps = {
 	channelName?: string;
+	className?: string;
 	components: DiscordComponent[];
 	hasMessageContent: boolean;
 };
 
 export function DiscordMessagePreview({
 	channelName,
+	className = "",
 	components,
 	hasMessageContent,
 }: DiscordMessagePreviewProps) {
 	return (
-		<aside className={styles.previewColumn}>
+		<aside className={`${styles.previewColumn} ${className}`}>
 			<div className={styles.previewHeader}>
 				<div>
 					<h2>Prévia da mensagem</h2>
@@ -129,7 +167,10 @@ export function DiscordMessagePreview({
 								<span>
 									<MessageSquare aria-hidden="true" size={19} />
 								</span>
-								<p>Adicione texto ou um separador para montar sua mensagem.</p>
+								<p>
+									Adicione texto, mídia ou um separador para montar sua
+									mensagem.
+								</p>
 							</div>
 						)}
 					</div>

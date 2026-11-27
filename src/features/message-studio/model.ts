@@ -108,21 +108,8 @@ export function getTextComponentContent(block: TextBlock) {
 }
 
 export function createInitialBlocks(): BuilderBlock[] {
-	const children = examplePayload.components[0].components;
-	return children.map<BuilderBlock>((component, index) => {
-		if (component.type === 14) {
-			return { id: `example-${index}`, type: "divider" };
-		}
-
-		const content = component.content ?? "";
-		const heading = content.match(/^### (.+?)(?:\n|$)/);
-		return {
-			id: `example-${index}`,
-			type: "text",
-			title: heading?.[1] ?? "",
-			content: heading ? content.slice(heading[0].length).trimStart() : content,
-		};
-	});
+	// Deterministic id keeps server and client markup aligned during prerender.
+	return [{ id: "initial-text", type: "text", title: "", content: "" }];
 }
 
 export function buildDiscordComponents(

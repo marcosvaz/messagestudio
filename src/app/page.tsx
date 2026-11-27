@@ -18,7 +18,14 @@ import {
 	Trash2,
 	X,
 } from "lucide-react";
-import { type FormEvent, useEffect, useState } from "react";
+import {
+	type FormEvent,
+	type KeyboardEvent,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { DiscordMessagePreview } from "@/components/organisms/discord-message-preview";
 import { MessageStudioHeader } from "@/components/organisms/message-studio-header";
 import { MessageStudioLayout } from "@/components/templates/message-studio-layout";
@@ -52,6 +59,8 @@ import type {
 } from "@/features/message-studio/types";
 import styles from "./page.module.css";
 
+const SETTINGS_TABS: SettingsTab[] = ["token", "channels", "templates"];
+
 export default function Home() {
 	const [botToken, setBotToken] = useState("");
 	const [tokenDraft, setTokenDraft] = useState("");
@@ -68,6 +77,8 @@ export default function Home() {
 	const [savedTemplatesError, setSavedTemplatesError] = useState("");
 	const [blocks, setBlocks] = useState<BuilderBlock[]>(createInitialBlocks);
 	const [accentColor, setAccentColor] = useState("#ffff00");
+	const [hexDraft, setHexDraft] = useState("#FFFF00");
+	const [hexError, setHexError] = useState("");
 	const [linkButtonEnabled, setLinkButtonEnabled] = useState(false);
 	const [linkButtonLabel, setLinkButtonLabel] = useState("Baixar");
 	const [linkButtonUrl, setLinkButtonUrl] = useState("");
@@ -76,6 +87,22 @@ export default function Home() {
 	const [statusKind, setStatusKind] = useState<"success" | "error" | "">("");
 	const [busy, setBusy] = useState(false);
 	const [theme, setTheme] = useState<Theme>("light");
+	// UX-04: Toast Desfazer
+	type UndoToast = { id: string; label: string; block: BuilderBlock; index: number };
+	const [undoToasts, setUndoToasts] = useState<UndoToast[]>([]);
+	const toastTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+	// UX-08: alternância mobile
+	const [mobileTab, setMobileTab] = useState<"editor" | "preview">("editor");
+	// UX-11: pluralização do contador de blocos
+	const blockCountLabel = blocks.length === 1 ? "1 bloco de conteúdo" : `${blocks.length} blocos de conteúdo`;
+	// UX-03: só oferece exemplo quando o primeiro bloco de texto está vazio
+	const firstBlock = blocks[0];
+	const canFillExample =
+		firstBlock?.type === "text" &&
+		!firstBlock.title.trim() &&
+		!firstBlock.content.trim();
+	const linkButtonUrlValid = isHttpUrl(linkButtonUrl.trim());
+
 	const effectiveChannelId = selectedSavedChannelId;
 	const selectedChannel = savedChannels.find(
 		(channel) => channel.id === effectiveChannelId,
@@ -113,10 +140,11 @@ export default function Home() {
 			linkButtonLabel.trim().length > 80 ||
 			!isHttpUrl(linkButtonUrl.trim()) ||
 			linkButtonEmoji.trim().length > 100);
+	// UX-11: microcopy erro de galeria separado
 	const builderError = hasOversizedBlock
 		? "Cada bloco de texto pode ter até 4.000 caracteres."
 		: invalidImage
-			? "Preencha cada imagem com uma URL HTTP/HTTPS válida e uma descrição de até 1.024 caracteres."
+			? "Preencha cada imagem com uma URL HTTP/HTTPS válida."
 			: !hasMessageContent
 				? "Adicione texto ou uma imagem à mensagem antes de enviar."
 				: blocks.length > MAX_COMPONENTS_IN_CONTAINER
@@ -125,7 +153,7 @@ export default function Home() {
 						? "Informe um rótulo e uma URL HTTP/HTTPS válidos para o botão."
 						: "";
 	const components = buildDiscordComponents(blocks, accentColor, {
-		enabled: linkButtonEnabled,
+		enabled: linkButtonEnabled && blocks.length > 0,
 		label: linkButtonLabel,
 		url: linkButtonUrl,
 		emoji: linkButtonEmoji,
@@ -185,6 +213,14 @@ export default function Home() {
 			);
 		}
 	}, []);
+
+	useEffect(() => {
+		if (blocks.length === 0 && linkButtonEnabled) {
+			// A link button needs at least one content block.
+			// eslint-disable-next-line react-hooks/set-state-in-effect
+			setLinkButtonEnabled(false);
+		}
+	}, [blocks.length, linkButtonEnabled]);
 
 	function toggleTheme() {
 		const nextTheme = theme === "light" ? "dark" : "light";
@@ -282,6 +318,7 @@ export default function Home() {
 			}),
 		);
 		setAccentColor(template.accentColor);
+		setHexDraft(template.accentColor.toUpperCase());
 		setLinkButtonEnabled(template.linkButtonEnabled);
 		setLinkButtonLabel(template.linkButtonLabel);
 		setLinkButtonUrl(template.linkButtonUrl);
@@ -486,8 +523,124 @@ export default function Home() {
 	}
 
 	function removeBlock(id: string) {
-		setBlocks((current) => current.filter((block) => block.id !== id));
+		const idx = blocks.findIndex((b) => b.id === id);
+		if (idx === -1) return;
+		const block = blocks[idx];
+		// UX-04: toast apenas para blocos com conteúdo ou não-separador vazio
+		const hasContent =
+			block.type === "text"
+				? block.title.trim() || block.content.trim()
+				: block.type === "gallery"
+					? block.images.some(
+							(img) => img.url.trim() || img.description.trim(),
+						)
+					: false; // separador vazio: sem toast
+		if (hasContent || block.type === "gallery") {
+			const toastId = crypto.randomUUID();
+			const label =
+				block.type === "text" && block.title.trim()
+					? block.title.trim()
+					: block.type === "text"
+						? "Bloco de texto"
+						: "Galeria de imagens";
+			const timer = setTimeout(() => {
+				setUndoToasts((prev) => prev.filter((t) => t.id !== toastId));
+				toastTimers.current.delete(toastId);
+			}, 6000);
+			toastTimers.current.set(toastId, timer);
+			setUndoToasts((prev) => [
+				...prev,
+				{ id: toastId, label, block, index: idx },
+			]);
+		}
+		setBlocks((current) => current.filter((b) => b.id !== id));
 		setStatus("");
+	}
+
+	const undoRemove = useCallback((toast: { id: string; block: BuilderBlock; index: number }) => {
+		clearTimeout(toastTimers.current.get(toast.id));
+		toastTimers.current.delete(toast.id);
+		setUndoToasts((prev) => prev.filter((t) => t.id !== toast.id));
+		setBlocks((current) => {
+			const next = [...current];
+			next.splice(toast.index, 0, toast.block);
+			return next;
+		});
+	}, []);
+
+	const dismissToast = useCallback((toastId: string) => {
+		clearTimeout(toastTimers.current.get(toastId));
+		toastTimers.current.delete(toastId);
+		setUndoToasts((prev) => prev.filter((t) => t.id !== toastId));
+	}, []);
+
+	const pauseToast = useCallback((toastId: string) => {
+		const timer = toastTimers.current.get(toastId);
+		if (timer) {
+			clearTimeout(timer);
+			toastTimers.current.delete(toastId);
+		}
+	}, []);
+
+	const resumeToast = useCallback((toastId: string) => {
+		if (toastTimers.current.has(toastId)) return;
+		const timer = setTimeout(() => {
+			setUndoToasts((prev) => prev.filter((t) => t.id !== toastId));
+			toastTimers.current.delete(toastId);
+		}, 6000);
+		toastTimers.current.set(toastId, timer);
+	}, []);
+
+	function handleSettingsTabKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+		if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+		event.preventDefault();
+		const currentIndex = SETTINGS_TABS.indexOf(settingsTab);
+		const direction = event.key === "ArrowRight" ? 1 : -1;
+		const nextTab =
+			SETTINGS_TABS[
+				(currentIndex + direction + SETTINGS_TABS.length) % SETTINGS_TABS.length
+			];
+		setSettingsTab(nextTab);
+		document.getElementById(`settings-tab-${nextTab}`)?.focus();
+	}
+
+	// UX-03: Preencher exemplo
+	function fillExample() {
+		setBlocks((current) =>
+			current.map((block, i) =>
+				i === 0 && block.type === "text" && !block.title.trim() && !block.content.trim()
+					? {
+							...block,
+							title: "Aviso importante",
+							content:
+								"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+						}
+					: block,
+			),
+		);
+	}
+
+	// UX-05: Campo hexadecimal
+	function handleHexChange(raw: string) {
+		setHexDraft(raw);
+		setHexError("");
+		const normalized = raw.startsWith("#") ? raw : `#${raw}`;
+		if (/^#[0-9a-fA-F]{6}$/.test(normalized)) {
+			setAccentColor(normalized.toLowerCase());
+		}
+	}
+
+	function handleHexBlur() {
+		const raw = hexDraft.trim();
+		const normalized = raw.startsWith("#") ? raw : `#${raw}`;
+		if (/^#[0-9a-fA-F]{6}$/.test(normalized)) {
+			setHexDraft(normalized.toUpperCase());
+			setAccentColor(normalized.toLowerCase());
+			setHexError("");
+		} else {
+			setHexError("Use um código hex válido, como #5865F2");
+			setHexDraft(accentColor.toUpperCase());
+		}
 	}
 
 	function moveBlock(index: number, direction: -1 | 1) {
@@ -515,11 +668,37 @@ export default function Home() {
 			}
 		>
 			<div className={styles.workspace}>
+				<div
+					aria-label="Alternar entre edição e prévia"
+					className={styles.mobileTabBar}
+					role="tablist"
+				>
+					<button
+						aria-selected={mobileTab === "editor"}
+						className={`${styles.mobileTabBtn} ${mobileTab === "editor" ? styles.mobileTabBtnActive : ""}`}
+						onClick={() => setMobileTab("editor")}
+						role="tab"
+						type="button"
+					>
+						Editor
+					</button>
+					<button
+						aria-selected={mobileTab === "preview"}
+						className={`${styles.mobileTabBtn} ${mobileTab === "preview" ? styles.mobileTabBtnActive : ""}`}
+						onClick={() => setMobileTab("preview")}
+						role="tab"
+						type="button"
+					>
+						Prévia ao vivo
+					</button>
+				</div>
 				<div className={styles.pageIntro}>
 					<h1>Monte e visualize mensagens para Discord</h1>
 					<p>Crie mensagens e envie direto para um canal.</p>
 				</div>
-				<section className={styles.editorColumn}>
+				<section
+					className={`${styles.editorColumn} ${mobileTab === "preview" ? styles.mobileHide : ""}`}
+				>
 					<form className={styles.editorCard} onSubmit={sendMessage}>
 						<div className={styles.cardHeading}>
 							<div>
@@ -591,6 +770,16 @@ export default function Home() {
 							</div>
 							<div className={styles.contentHeadingActions}>
 								<span className={styles.fieldHint}>Components V2</span>
+								{canFillExample && (
+									<Button
+										onClick={fillExample}
+										size="small"
+										type="button"
+										variant="ghost"
+									>
+										Preencher exemplo
+									</Button>
+								)}
 								<Button
 									onClick={() => openSettings("templates")}
 									size="small"
@@ -611,16 +800,40 @@ export default function Home() {
 							<label className={styles.label} htmlFor="accent-color">
 								Cor de destaque
 							</label>
-							<div className={styles.colorControl}>
-								<input
-									aria-label="Escolher cor de destaque"
-									className={styles.colorInput}
-									id="accent-color"
-									onChange={(event) => setAccentColor(event.target.value)}
-									type="color"
-									value={accentColor}
-								/>
-								<span>{accentColor.toUpperCase()}</span>
+							<div className={styles.accentControlWrap}>
+								<div className={styles.colorControl}>
+									<input
+										aria-label="Escolher cor de destaque"
+										className={styles.colorInput}
+										id="accent-color"
+										onChange={(event) => {
+											setAccentColor(event.target.value);
+											setHexDraft(event.target.value.toUpperCase());
+											setHexError("");
+										}}
+										type="color"
+										value={accentColor}
+									/>
+									<input
+										aria-describedby={
+											hexError ? "accent-hex-error" : undefined
+										}
+										aria-invalid={Boolean(hexError)}
+										aria-label="Código hexadecimal da cor de destaque"
+										className={`${styles.hexInput} ${hexError ? styles.hexInputError : ""}`}
+										id="accent-hex"
+										maxLength={7}
+										onBlur={handleHexBlur}
+										onChange={(event) => handleHexChange(event.target.value)}
+										spellCheck={false}
+										value={hexDraft}
+									/>
+								</div>
+								{hexError && (
+									<p className={styles.hexErrorMsg} id="accent-hex-error" role="alert">
+										{hexError}
+									</p>
+								)}
 							</div>
 						</div>
 
@@ -697,7 +910,13 @@ export default function Home() {
 														URL da imagem
 													</label>
 													<input
-														className={styles.input}
+														aria-describedby={
+															!isHttpUrl(image.url.trim())
+																? `image-url-${image.id}-error`
+																: undefined
+														}
+														aria-invalid={!isHttpUrl(image.url.trim())}
+														className={`${styles.input} ${!isHttpUrl(image.url.trim()) ? styles.inputError : ""}`}
 														id={`image-url-${image.id}`}
 														onChange={(event) =>
 															updateGalleryImage(
@@ -711,6 +930,14 @@ export default function Home() {
 														type="url"
 														value={image.url}
 													/>
+													{!isHttpUrl(image.url.trim()) && (
+														<p
+															className={styles.fieldError}
+															id={`image-url-${image.id}-error`}
+														>
+															Informe uma URL HTTP/HTTPS válida.
+														</p>
+													)}
 													<label
 														className={styles.label}
 														htmlFor={`image-description-${image.id}`}
@@ -719,7 +946,13 @@ export default function Home() {
 														<span className={styles.optional}>(opcional)</span>
 													</label>
 													<input
-														className={styles.input}
+														aria-describedby={
+															image.description.length > 1024
+																? `image-description-${image.id}-error`
+																: undefined
+														}
+														aria-invalid={image.description.length > 1024}
+														className={`${styles.input} ${image.description.length > 1024 ? styles.inputError : ""}`}
 														id={`image-description-${image.id}`}
 														maxLength={1024}
 														onChange={(event) =>
@@ -733,6 +966,14 @@ export default function Home() {
 														placeholder="Descreva a imagem"
 														value={image.description}
 													/>
+													{image.description.length > 1024 && (
+														<p
+															className={styles.fieldError}
+															id={`image-description-${image.id}-error`}
+														>
+															A descrição deve ter até 1.024 caracteres.
+														</p>
+													)}
 												</div>
 											))}
 											<button
@@ -760,7 +1001,7 @@ export default function Home() {
 												onChange={(event) =>
 													updateTextBlock(block.id, "title", event.target.value)
 												}
-												placeholder="Ex.: Regras da comunidade"
+												placeholder="Ex.: Aviso importante"
 												value={block.title}
 											/>
 											<label
@@ -779,7 +1020,7 @@ export default function Home() {
 														event.target.value,
 													)
 												}
-												placeholder="Escreva o conteúdo desta seção..."
+												placeholder="Escreva a mensagem que será enviada para o canal..."
 												value={block.content}
 											/>
 											<div className={styles.characterCount}>
@@ -827,7 +1068,11 @@ export default function Home() {
 								htmlFor="link-button-enabled"
 							>
 								<input
-									checked={linkButtonEnabled}
+									aria-describedby={
+										blocks.length === 0 ? "link-button-disabled-note" : undefined
+									}
+									checked={linkButtonEnabled && blocks.length > 0}
+									disabled={blocks.length === 0}
 									id="link-button-enabled"
 									onChange={(event) =>
 										setLinkButtonEnabled(event.target.checked)
@@ -836,7 +1081,15 @@ export default function Home() {
 								/>
 								<span>Adicionar botão que abre um link</span>
 							</label>
-							{linkButtonEnabled && (
+							{blocks.length === 0 && (
+								<p
+									className={styles.linkButtonDisabledNote}
+									id="link-button-disabled-note"
+								>
+									Adicione ao menos um bloco de conteúdo para incluir um botão.
+								</p>
+							)}
+							{linkButtonEnabled && blocks.length > 0 && (
 								<div className={styles.linkButtonFields}>
 									<label className={styles.label} htmlFor="link-button-label">
 										Texto do botão
@@ -853,13 +1106,24 @@ export default function Home() {
 										URL de destino
 									</label>
 									<input
-										className={styles.input}
+										aria-describedby={
+											linkButtonUrlValid
+												? undefined
+												: "link-button-url-error"
+										}
+										aria-invalid={!linkButtonUrlValid}
+										className={`${styles.input} ${linkButtonUrlValid ? "" : styles.inputError}`}
 										id="link-button-url"
 										onChange={(event) => setLinkButtonUrl(event.target.value)}
 										placeholder="https://exemplo.com/arquivo"
 										type="url"
 										value={linkButtonUrl}
 									/>
+									{!linkButtonUrlValid && (
+										<p className={styles.fieldError} id="link-button-url-error">
+											Informe uma URL HTTP/HTTPS de destino.
+										</p>
+									)}
 									<label className={styles.label} htmlFor="link-button-emoji">
 										Emoji <span className={styles.optional}>(opcional)</span>
 									</label>
@@ -876,7 +1140,7 @@ export default function Home() {
 						<div className={styles.editorFooter}>
 							<span className={builderError ? styles.invalid : styles.valid}>
 								<span />
-								{builderError || `${blocks.length} blocos de conteúdo`}
+								{builderError || blockCountLabel}
 							</span>
 							<span>Prévia ao vivo</span>
 						</div>
@@ -893,6 +1157,7 @@ export default function Home() {
 							</p>
 						)}
 						<button
+							aria-busy={busy}
 							className={styles.primaryButton}
 							disabled={busy || Boolean(builderError)}
 							type="submit"
@@ -909,9 +1174,39 @@ export default function Home() {
 
 				<DiscordMessagePreview
 					channelName={selectedChannel?.name}
+					className={mobileTab === "editor" ? styles.mobileHide : ""}
 					components={components}
 					hasMessageContent={hasMessageContent}
 				/>
+			</div>
+			<div aria-live="polite" className={styles.toastContainer}>
+				{undoToasts.map((toast) => (
+					<output
+						className={styles.toast}
+						key={toast.id}
+						onBlur={() => resumeToast(toast.id)}
+						onFocus={() => pauseToast(toast.id)}
+						onMouseEnter={() => pauseToast(toast.id)}
+						onMouseLeave={() => resumeToast(toast.id)}
+					>
+						<span>Bloco removido.</span>
+						<button
+							className={styles.toastUndo}
+							onClick={() => undoRemove(toast)}
+							type="button"
+						>
+							Desfazer
+						</button>
+						<button
+							aria-label="Fechar aviso"
+							className={styles.toastClose}
+							onClick={() => dismissToast(toast.id)}
+							type="button"
+						>
+							<X aria-hidden="true" size={14} />
+						</button>
+					</output>
+				))}
 			</div>
 			<Dialog
 				onOpenChange={(open) => {
@@ -937,13 +1232,19 @@ export default function Home() {
 							</DialogDescription>
 						</div>
 					</div>
-					<fieldset
+					<div
 						aria-label="Seções de configuração"
 						className={styles.settingsTabs}
+						onKeyDown={handleSettingsTabKeyDown}
+						role="tablist"
 					>
 						<Button
-							aria-pressed={settingsTab === "token"}
+							aria-controls="settings-panel-token"
+							aria-selected={settingsTab === "token"}
+							id="settings-tab-token"
 							onClick={() => setSettingsTab("token")}
+							role="tab"
+							tabIndex={settingsTab === "token" ? 0 : -1}
 							type="button"
 							variant={settingsTab === "token" ? "default" : "ghost"}
 						>
@@ -951,8 +1252,12 @@ export default function Home() {
 							Token do bot
 						</Button>
 						<Button
-							aria-pressed={settingsTab === "channels"}
+							aria-controls="settings-panel-channels"
+							aria-selected={settingsTab === "channels"}
+							id="settings-tab-channels"
 							onClick={() => setSettingsTab("channels")}
+							role="tab"
+							tabIndex={settingsTab === "channels" ? 0 : -1}
 							type="button"
 							variant={settingsTab === "channels" ? "default" : "ghost"}
 						>
@@ -960,18 +1265,26 @@ export default function Home() {
 							Canais salvos
 						</Button>
 						<Button
-							aria-pressed={settingsTab === "templates"}
+							aria-controls="settings-panel-templates"
+							aria-selected={settingsTab === "templates"}
+							id="settings-tab-templates"
 							onClick={() => setSettingsTab("templates")}
+							role="tab"
+							tabIndex={settingsTab === "templates" ? 0 : -1}
 							type="button"
 							variant={settingsTab === "templates" ? "default" : "ghost"}
 						>
 							<BookmarkPlus aria-hidden="true" size={14} />
 							Templates
 						</Button>
-					</fieldset>
+					</div>
 
 					{settingsTab === "token" ? (
-						<section aria-label="Configuração do token">
+						<section
+							aria-labelledby="settings-tab-token"
+							id="settings-panel-token"
+							role="tabpanel"
+						>
 							<label className={styles.label} htmlFor="bot-token">
 								Token do bot
 							</label>
@@ -1033,7 +1346,11 @@ export default function Home() {
 							</div>
 						</section>
 					) : settingsTab === "channels" ? (
-						<section aria-label="Gerenciamento dos canais salvos">
+						<section
+							aria-labelledby="settings-tab-channels"
+							id="settings-panel-channels"
+							role="tabpanel"
+						>
 							<form
 								className={styles.addSavedChannelForm}
 								onSubmit={(event) => {
@@ -1142,7 +1459,11 @@ export default function Home() {
 							</p>
 						</section>
 					) : (
-						<section aria-label="Gerenciamento de templates">
+						<section
+							aria-labelledby="settings-tab-templates"
+							id="settings-panel-templates"
+							role="tabpanel"
+						>
 							<form
 								className={styles.addSavedChannelForm}
 								onSubmit={(event) => {

@@ -200,7 +200,7 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: var(--radius-pill);
-  color: var(--color-accent);
+  color: var(--color-badge-step-ink);
   background: color-mix(in oklab, var(--color-accent) 9%, var(--color-paper-2));
   font-family: var(--font-outlier);
   font-size: 11px;
@@ -216,9 +216,13 @@
 
 .fieldHint {
   padding: 4px 8px;
-  border: var(--rule-hair) solid var(--color-rule);
   border-radius: var(--radius-pill);
+  color: var(--color-muted);
+  background: var(--color-paper-3);
+  font-size: 12px;
   white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
 }
 
 .label {
@@ -578,6 +582,39 @@
   font-size: 12px;
 }
 
+.hexInput {
+  width: 86px;
+  min-height: 40px;
+  padding: 6px 8px;
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: 8px;
+  color: var(--color-ink);
+  background: var(--color-paper-2);
+  font-family: var(--font-outlier);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  outline: 2px solid transparent;
+  outline-offset: -3px;
+  transition:
+    border-color var(--dur-micro) var(--ease-out);
+}
+
+.hexInput:focus-visible {
+  border-color: var(--color-ink-2);
+  outline-color: var(--color-focus);
+}
+
+.hexInputError {
+  border-color: var(--color-error);
+}
+
+.hexErrorMsg {
+  margin-top: 4px;
+  color: var(--color-error);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
 .colorInput {
   width: 44px;
   height: 40px;
@@ -630,7 +667,7 @@
 }
 
 .blockNumber {
-  color: var(--color-accent);
+  color: var(--color-badge-step-ink);
   font-family: var(--font-outlier);
   font-size: 11px;
 }
@@ -952,7 +989,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: var(--color-accent-ink);
+  color: var(--color-discord-bot-ink);
   background: var(--color-discord-bot);
   font-size: 16px;
   font-weight: 750;
@@ -983,7 +1020,7 @@
 .botTag {
   padding: 4px 8px;
   border-radius: 4px;
-  color: var(--color-accent-ink);
+  color: var(--color-discord-bot-ink);
   background: var(--color-discord-bot);
   font-size: 11px;
   font-weight: 700;
@@ -1388,5 +1425,244 @@
   .addButton,
   .primaryButton {
     transition: none;
+  }
+}
+
+/* ── Toast Desfazer ─────────────────────────────────────────── */
+.toastContainer {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: 10px;
+  color: var(--color-ink);
+  background: var(--color-paper-2);
+  box-shadow: 0 4px 24px oklch(10% 0.01 274 / 0.18);
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+  animation: toastIn var(--dur-short) var(--ease-out);
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.toastUndo {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: var(--rule-hair) solid var(--color-accent);
+  border-radius: 7px;
+  color: var(--color-accent);
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 650;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.toastUndo:hover {
+  background: color-mix(in oklab, var(--color-accent) 10%, var(--color-paper-2));
+}
+
+.toastClose {
+  min-height: 32px;
+  min-width: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  color: var(--color-muted);
+  background: transparent;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+/* ── Galeria: erros inline ──────────────────────────────────── */
+.fieldError {
+  margin-top: 4px;
+  color: var(--color-error);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.inputError {
+  border-color: var(--color-error) !important;
+}
+
+.imageSkeleton {
+  width: 100%;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--color-discord-muted);
+  background: var(--color-discord-well);
+  font-size: 11px;
+}
+
+/* ── Botão com link: label quando desabilitado ──────────────── */
+.linkButtonDisabledNote {
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* ── Prévia: botão sem URL válida ───────────────────────────── */
+.linkButtonPending {
+  min-height: 36px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 7px;
+  color: var(--color-discord-muted);
+  background: var(--color-discord-rule);
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ── Alternância Editor / Prévia (mobile + tablet < 1024px) ─── */
+.mobileTabBar {
+  display: none;
+}
+
+@media (max-width: 63.9375rem) {
+  .mobileTabBar {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    padding: 8px 16px;
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+    background: var(--color-paper-2);
+  }
+
+  .mobileTabBtn {
+    flex: 1;
+    min-height: 44px;
+    border: var(--rule-hair) solid var(--color-rule);
+    color: var(--color-ink-2);
+    background: var(--color-paper-3);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 650;
+    transition: background-color var(--dur-micro) var(--ease-out);
+  }
+
+  .mobileTabBtn:first-child {
+    border-radius: 8px 0 0 8px;
+    border-right: 0;
+  }
+
+  .mobileTabBtn:last-child {
+    border-radius: 0 8px 8px 0;
+  }
+
+  .mobileTabBtnActive {
+    color: var(--color-accent-ink);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .iconButton {
+    width: 44px;
+    min-height: 44px;
+  }
+
+  /* hide editor or preview based on active tab */
+  .mobileHide {
+    display: none !important;
+  }
+}
+
+/* --- Ajustes de layout e alvos de toque (UX-05/08/09) --- */
+.accentControlWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.mobileTabBar {
+  grid-column: 1 / -1;
+}
+
+.linkButtonPendingWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.linkButtonHint {
+  color: var(--color-discord-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.linkButtonPending {
+  border: 0;
+  font-family: inherit;
+}
+
+@media (max-width: 63.9375rem) {
+  .workspace {
+    padding-top: 16px;
+  }
+
+  .input,
+  .contentInput,
+  .hexInput {
+    min-height: 44px;
+  }
+
+  .topbar button,
+  .workspace button,
+  .workspace input,
+  .workspace select,
+  .workspace textarea,
+  .settingsTabs button,
+  .dialogActions button {
+    min-height: 44px;
+  }
+
+  .topbar button,
+  .themeButton,
+  .settingsButton {
+    min-width: 44px;
+  }
+
+  .blockActions {
+    gap: 8px;
+  }
+
+  .toastContainer {
+    width: calc(100% - 32px);
+    bottom: 88px;
+  }
+
+  .toast {
+    white-space: normal;
   }
 }
